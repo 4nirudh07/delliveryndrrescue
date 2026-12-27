@@ -1,0 +1,34 @@
+# Environment & secrets
+.env
+.env.local
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Temp / downloaded archives / raw probe artifacts
+dellivery_pack_v1.1.zip
+tms_docs.html
+tms_openapi*.json
+tms_openapi*.txt
+*.log
+.DS_Store
+Thumbs.db

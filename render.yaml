@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: dellivery-ndr-rescue
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: TMS_BASE_URL
+        value: https://d2fx6o52qv8n2b.cloudfront.net
+      - key: TMS_API_KEY
+        sync: false
+      - key: ENABLE_EVAL_ENDPOINTS
+        value: "true"
+      - key: DATABASE_URL
+        value: sqlite:////tmp/dellivery_ndr.db
+      - key: LLM_PROVIDER
+        value: none
+      - key: VOICE_PROVIDER
+        value: simulated
+      - key: ENABLE_VOICE_FALLBACK
+        value: "true"
+      - key: CORS_ORIGINS
+        value: "*"

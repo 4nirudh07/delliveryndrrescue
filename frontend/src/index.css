@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    background-color: #f4f3ef;
+    color: #1c1917;
+    font-feature-settings: 'cv02', 'cv03', 'cv04';
+  }
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp narrow scrollbars matching warm paper canvas */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d6d2c8;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+}
+
+/* Subtle paper grain for WhatsApp preview thread */
+.wa-canvas {
+  background-color: #e9e4db;
+  background-image:
+    radial-gradient(rgba(28, 25, 23, 0.04) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(28, 25, 23, 0.025) 0.75px, transparent 0.75px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
+
+/* Subtle focus ring */
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #78716c;
+  box-shadow: 0 0 0 1px #78716c;
+}
