@@ -223,3 +223,5 @@ backend/.venv/Scripts/python backend/tests/run_eval_harness.py
 2. **Address Correction in Tamil:** Click *Address Issue (Tamil)* → send `முகவரி தவறு. Plot 9, Lane 4, Shivaji Colony, SBI ATM அருகில், பின்கோடு 600020` → confirm `ஆம், சரி` → inspect `WriteIntent` ledger in **Ops Workspace**.
 3. **Refusal / "Did Not Order" → RTO:** Click *Refusal (English)* → send `I never ordered this. Cancel it.` → confirm `Yes, correct` → verify `RTO_CONFIRMED` status and `NOT_ORDERED_REPORTED` audit event.
 4. **Human Takeover:** Open any active conversation in **Ops Workspace** → click **Take Over** → send a manual reply (AI is paused cleanly).
+#   d e l l i v e r y n d r r e s c u e  
+ 
