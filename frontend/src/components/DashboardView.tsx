@@ -28,27 +28,26 @@ export function DashboardView({
   if (!metrics) {
     return (
       <div className="border border-[#dedad0] bg-white px-6 py-14 text-center text-[13px] text-[#78716c]">
-        Loading shift figures…
+        Loading…
       </div>
     )
   }
 
   const maxReason = Math.max(...metrics.by_reason.map((d) => d.value), 1)
   const totalLang = metrics.by_language.reduce((sum, d) => sum + d.value, 0) || 1
-  const costHealthy = metrics.cost_per_rescued_inr <= 10
-  const recentQueue = conversations.slice(0, 6)
+  const recentQueue = conversations.slice(0, 7)
+  const todayLabel = new Date().toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  })
 
   return (
     <div className="space-y-6">
-      {/* Page Header Row */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[#1c1917]">
-            Operations summary
-          </h1>
-          <p className="mt-0.5 text-[12px] text-[#6b675f]">
-            First-attempt COD failures · Gurugram desk &amp; automated chat
-          </p>
+          <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[#1c1917]">Overview</h1>
+          <p className="mt-0.5 text-[12px] text-[#6b675f]">{todayLabel} · Gurugram</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -56,20 +55,20 @@ export function DashboardView({
             className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#d6d2c8] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#44403c] transition hover:bg-[#faf9f6]"
           >
             <RefreshCcw className="h-3 w-3" />
-            Reconcile writes
+            Retry pending
           </button>
           <button
             onClick={onProcessReminders}
             className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#d6d2c8] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#44403c] transition hover:bg-[#faf9f6]"
           >
             <Bell className="h-3 w-3" />
-            Run reminders
+            Send reminders
           </button>
           <button
             onClick={onOpenChat}
             className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#1c1917] px-3 py-1.5 text-[12px] font-medium text-white transition hover:bg-[#292524]"
           >
-            New test chat
+            New chat
             <ArrowRight className="h-3 w-3" />
           </button>
         </div>
@@ -81,29 +80,23 @@ export function DashboardView({
         </div>
       )}
 
-      {/* Single Hairline Metric Ledger (replaces 8 uniform KPI cards) */}
       <section className="border border-[#dedad0] bg-white">
         <div className="grid grid-cols-2 divide-x divide-y divide-[#ece9e1] lg:grid-cols-4 lg:divide-y-0">
           <div className="p-5">
             <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#78716c]">
-              NDR events
+              Failed deliveries
             </div>
-            <div className="num mt-2 flex items-baseline gap-2">
-              <span className="text-[30px] font-semibold leading-none tracking-[-0.03em] text-[#1c1917]">
-                {metrics.total_ndr_events.toLocaleString()}
-              </span>
-              <span className="font-mono text-[11px] text-[#78716c]">
-                / {metrics.eligible_shipments} AWBs
-              </span>
+            <div className="num mt-2 text-[30px] font-semibold leading-none tracking-[-0.03em] text-[#1c1917]">
+              {metrics.total_ndr_events.toLocaleString()}
             </div>
             <div className="num mt-2.5 text-[12px] text-[#6b675f]">
-              {metrics.customers_contacted} contacted ({metrics.contact_rate_pct}%)
+              {metrics.customers_contacted} reached ({metrics.contact_rate_pct}%)
             </div>
           </div>
 
           <div className="p-5">
             <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#78716c]">
-              Rescued
+              Saved
             </div>
             <div className="num mt-2 flex items-baseline gap-2">
               <span className="text-[30px] font-semibold leading-none tracking-[-0.03em] text-[#166534]">
@@ -114,109 +107,50 @@ export function DashboardView({
               </span>
             </div>
             <div className="num mt-2.5 text-[12px] text-[#6b675f]">
-              {metrics.rto_confirmed} RTO confirmed · {metrics.opted_out_count} opted out
+              {metrics.rto_confirmed} RTO · {metrics.opted_out_count} unsubscribed
             </div>
           </div>
 
           <div className="p-5">
             <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#78716c]">
-              Needs desk
+              Escalations
             </div>
-            <div className="num mt-2 flex items-baseline gap-2">
-              <span
-                className={`text-[30px] font-semibold leading-none tracking-[-0.03em] ${
-                  metrics.pending_human_intervention > 0 ? 'text-[#c2410c]' : 'text-[#1c1917]'
-                }`}
-              >
-                {metrics.pending_human_intervention.toLocaleString()}
-              </span>
-              <span className="font-mono text-[11px] text-[#78716c]">open</span>
+            <div className="num mt-2 text-[30px] font-semibold leading-none tracking-[-0.03em] text-[#1c1917]">
+              {metrics.pending_human_intervention.toLocaleString()}
             </div>
             <div className="num mt-2.5 text-[12px] text-[#6b675f]">
-              Median resolve {metrics.median_resolution_minutes.toFixed(1)}m
-              <span className="text-[#a8a29e]"> (goal &lt;120m)</span>
+              Median time {metrics.median_resolution_minutes.toFixed(1)} min
             </div>
           </div>
 
           <div className="p-5">
             <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#78716c]">
-              Unit cost / rescue
+              Avg. cost
             </div>
-            <div className="num mt-2 flex items-baseline gap-2">
-              <span className="text-[30px] font-semibold leading-none tracking-[-0.03em] text-[#1c1917]">
-                ₹{metrics.cost_per_rescued_inr.toFixed(2)}
-              </span>
-              <span
-                className={`font-mono text-[11px] ${
-                  costHealthy ? 'text-[#166534]' : 'text-[#c2410c]'
-                }`}
-              >
-                cap ₹10
-              </span>
+            <div className="num mt-2 text-[30px] font-semibold leading-none tracking-[-0.03em] text-[#1c1917]">
+              ₹{metrics.cost_per_rescued_inr.toFixed(2)}
             </div>
             <div className="num mt-2.5 text-[12px] text-[#6b675f]">
-              Est. freight saved ₹{metrics.estimated_freight_saved_inr.toLocaleString()}
+              ₹{metrics.estimated_freight_saved_inr.toLocaleString()} freight saved
             </div>
           </div>
-        </div>
-
-        {/* Hairline TMS Write-back Footer Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ece9e1] bg-[#faf9f6] px-5 py-2.5 text-[12px]">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.05em] text-[#78716c]">
-              TMS write-backs
-            </span>
-            <span className="num text-[#44403c]">
-              <strong className="font-semibold text-[#1c1917]">{metrics.writeback_stats.confirmed}</strong>{' '}
-              confirmed
-            </span>
-            <span className="num text-[#44403c]">
-              <strong className="font-semibold text-[#1c1917]">{metrics.writeback_stats.reconciled}</strong>{' '}
-              reconciled
-            </span>
-            <span className="num text-[#44403c]">
-              <strong
-                className={`font-semibold ${
-                  metrics.writeback_stats.uncertain > 0 ? 'text-[#b45309]' : 'text-[#1c1917]'
-                }`}
-              >
-                {metrics.writeback_stats.uncertain}
-              </strong>{' '}
-              uncertain
-            </span>
-            <span className="num text-[#44403c]">
-              <strong
-                className={`font-semibold ${
-                  metrics.writeback_stats.failed > 0 ? 'text-[#9f1239]' : 'text-[#1c1917]'
-                }`}
-              >
-                {metrics.writeback_stats.failed}
-              </strong>{' '}
-              failed
-            </span>
-          </div>
-          <span className="font-mono text-[11px] text-[#78716c]">
-            Total msg spend ₹{metrics.total_cost_inr.toFixed(2)}
-          </span>
         </div>
       </section>
 
-      {/* Main Two-Column Grid: Active Desk Queue + Failure Breakdown */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Recent Conversations Queue */}
         <section className="border border-[#dedad0] bg-white lg:col-span-7">
           <div className="flex items-center justify-between border-b border-[#ece9e1] px-5 py-3.5">
-            <h2 className="text-[13px] font-semibold text-[#1c1917]">Recent conversations</h2>
+            <h2 className="text-[13px] font-semibold text-[#1c1917]">Recent threads</h2>
             <button
               onClick={onOpenShipments}
               className="text-[12px] font-medium text-[#6b675f] underline decoration-[#d6d2c8] underline-offset-4 hover:text-[#1c1917]"
             >
-              View all shipments
+              All shipments
             </button>
           </div>
           {recentQueue.length === 0 ? (
             <div className="px-5 py-12 text-center text-[13px] text-[#78716c]">
-              No conversations yet. Sync NDRs from the TMS or start a test chat.
+              No threads yet. Click Sync to pull failed deliveries.
             </div>
           ) : (
             <div className="divide-y divide-[#f0ede6]">
@@ -252,14 +186,13 @@ export function DashboardView({
           )}
         </section>
 
-        {/* Right: Clean Typographic Breakdown Bars */}
         <section className="flex flex-col border border-[#dedad0] bg-white lg:col-span-5">
           <div className="border-b border-[#ece9e1] px-5 py-3.5">
-            <h2 className="text-[13px] font-semibold text-[#1c1917]">Failure reasons</h2>
+            <h2 className="text-[13px] font-semibold text-[#1c1917]">Reasons</h2>
           </div>
           <div className="space-y-3.5 px-5 py-4">
             {metrics.by_reason.length === 0 ? (
-              <p className="py-4 text-[12px] text-[#78716c]">No NDR events ingested yet.</p>
+              <p className="py-4 text-[12px] text-[#78716c]">No data yet.</p>
             ) : (
               metrics.by_reason.map((item, idx) => {
                 const pct = (item.value / maxReason) * 100
@@ -271,7 +204,7 @@ export function DashboardView({
                     </div>
                     <div className="h-1.5 w-full bg-[#f0ede6]">
                       <div
-                        className="h-full transition-all"
+                        className="h-full"
                         style={{
                           width: `${pct}%`,
                           backgroundColor: REASON_BAR_COLORS[idx % REASON_BAR_COLORS.length],
@@ -286,9 +219,12 @@ export function DashboardView({
 
           <div className="mt-auto border-t border-[#ece9e1] px-5 py-4">
             <div className="mb-2.5 flex items-center justify-between">
-              <h3 className="text-[12px] font-semibold text-[#1c1917]">Language split</h3>
+              <h3 className="text-[12px] font-semibold text-[#1c1917]">Languages</h3>
               <span className="num font-mono text-[11px] text-[#78716c]">
-                {metrics.by_language.reduce((s, x) => s + x.value, 0)} chats
+                {metrics.writeback_stats.confirmed} synced
+                {metrics.writeback_stats.uncertain > 0
+                  ? ` · ${metrics.writeback_stats.uncertain} pending`
+                  : ''}
               </span>
             </div>
             {metrics.by_language.length === 0 ? (
@@ -303,7 +239,6 @@ export function DashboardView({
                         width: `${(l.value / totalLang) * 100}%`,
                         backgroundColor: ['#1c1917', '#c2410c', '#0f766e', '#78716c'][i % 4],
                       }}
-                      title={`${l.name}: ${l.value}`}
                     />
                   ))}
                 </div>

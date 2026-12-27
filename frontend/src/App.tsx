@@ -89,10 +89,10 @@ export default function App() {
     setActionNote(null)
     try {
       const res = await api.syncNdrs(1)
-      setActionNote(`Synced ${res.fetched} NDR events (${res.new_events} new, ${res.deduplicated} deduplicated).`)
+      setActionNote(`Synced ${res.new_events} new orders (${res.fetched} checked).`)
       await Promise.all([refreshAll(), refreshShipments()])
     } catch (err) {
-      setActionNote(`TMS Sync error: ${err instanceof Error ? err.message : String(err)}`)
+      setActionNote(`Sync failed: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
       setSyncing(false)
     }
@@ -101,20 +101,24 @@ export default function App() {
   const handleReconcile = async () => {
     try {
       const res = await api.reconcileWrites()
-      setActionNote(`Reconciliation complete: ${res.checked} checked, ${res.confirmed} confirmed, ${res.still_uncertain} uncertain, ${res.failed} failed.`)
+      setActionNote(
+        res.checked === 0
+          ? 'No pending updates to retry.'
+          : `Checked ${res.checked} pending updates — ${res.confirmed} confirmed, ${res.still_uncertain} still waiting.`,
+      )
       await refreshAll()
     } catch (err) {
-      setActionNote(`Reconciliation failed: ${err instanceof Error ? err.message : String(err)}`)
+      setActionNote(`Retry failed: ${err instanceof Error ? err.message : String(err)}`)
     }
   }
 
   const handleProcessReminders = async () => {
     try {
       const res = await api.processReminders()
-      setActionNote(`Reminder sweep: ${res.sent} sent, ${res.skipped} skipped, ${res.escalated} escalated to ops.`)
+      setActionNote(`Reminders: ${res.sent} sent, ${res.escalated} escalated.`)
       await refreshAll()
     } catch (err) {
-      setActionNote(`Reminder sweep failed: ${err instanceof Error ? err.message : String(err)}`)
+      setActionNote(`Could not run reminders: ${err instanceof Error ? err.message : String(err)}`)
     }
   }
 
@@ -214,9 +218,9 @@ export default function App() {
       setVoiceCalls((prev) => [vc, ...prev])
       const updated = await api.getConversation(id)
       setSelectedConv(updated)
-      setActionNote(`Voice fallback ${vc.status.toLowerCase()} for ${vc.awb} (${vc.provider}).`)
+      setActionNote(`Follow-up call queued for ${vc.awb}.`)
     } catch (err) {
-      setActionNote(`Voice fallback failed: ${err instanceof Error ? err.message : String(err)}`)
+      setActionNote(`Could not place call: ${err instanceof Error ? err.message : String(err)}`)
     }
   }
 

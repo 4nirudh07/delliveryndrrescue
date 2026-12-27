@@ -68,12 +68,8 @@ export function BrandsView({ brands, voiceCalls, onUpdateBrand }: Props) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[#1c1917]">
-          Brand policies
-        </h1>
-        <p className="mt-0.5 text-[12px] text-[#6b675f]">
-          Per-brand tone, permitted TMS actions, languages, and voice fallback settings
-        </p>
+        <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-[#1c1917]">Brands</h1>
+        <p className="mt-0.5 text-[12px] text-[#6b675f]">{brands.length} active sellers</p>
       </div>
 
       <section className="overflow-x-auto border border-[#dedad0] bg-white">
@@ -82,10 +78,10 @@ export function BrandsView({ brands, voiceCalls, onUpdateBrand }: Props) {
             <tr className="border-b border-[#dedad0] bg-[#faf9f6] text-[10px] font-semibold uppercase tracking-[0.06em] text-[#78716c]">
               <th className="px-4 py-2.5">Brand</th>
               <th className="px-4 py-2.5">Tone</th>
-              <th className="px-4 py-2.5">Allowed actions</th>
+              <th className="px-4 py-2.5">Actions</th>
               <th className="px-4 py-2.5">Languages</th>
-              <th className="px-4 py-2.5">Voice fallback</th>
-              <th className="px-4 py-2.5 text-right">Reminder</th>
+              <th className="px-4 py-2.5">Voice call</th>
+              <th className="px-4 py-2.5 text-right">Wait</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#f0ede6]">
@@ -95,14 +91,12 @@ export function BrandsView({ brands, voiceCalls, onUpdateBrand }: Props) {
                 <td className="px-4 py-3">
                   <select
                     value={b.tone}
-                    onChange={(e) =>
-                      changeTone(b, e.target.value as 'friendly' | 'formal' | 'concise')
-                    }
+                    onChange={(e) => changeTone(b, e.target.value as 'friendly' | 'formal' | 'concise')}
                     className="rounded-[4px] border border-[#d6d2c8] bg-white px-2 py-1 text-[11.5px] text-[#292524]"
                   >
-                    <option value="friendly">friendly</option>
-                    <option value="formal">formal</option>
-                    <option value="concise">concise</option>
+                    <option value="friendly">Friendly</option>
+                    <option value="formal">Formal</option>
+                    <option value="concise">Short</option>
                   </select>
                 </td>
                 <td className="px-4 py-3">
@@ -113,7 +107,7 @@ export function BrandsView({ brands, voiceCalls, onUpdateBrand }: Props) {
                         <button
                           key={a}
                           onClick={() => toggleAction(b, a)}
-                          className={`rounded-[3px] border px-2 py-0.5 font-mono text-[10.5px] transition ${
+                          className={`rounded-[3px] border px-2 py-0.5 text-[11px] capitalize transition ${
                             on
                               ? 'border-[#1c1917] bg-[#1c1917] text-white'
                               : 'border-[#dedad0] bg-[#faf9f6] text-[#78716c] hover:border-[#a8a29e]'
@@ -148,13 +142,13 @@ export function BrandsView({ brands, voiceCalls, onUpdateBrand }: Props) {
                 <td className="px-4 py-3">
                   <button
                     onClick={() => toggleVoice(b)}
-                    className={`rounded-[3px] border px-2 py-0.5 font-mono text-[10.5px] ${
+                    className={`rounded-[3px] border px-2 py-0.5 text-[11px] font-medium ${
                       b.voice_fallback_enabled
                         ? 'border-[#bbf7d0] bg-[#effaf3] text-[#166534]'
                         : 'border-[#dedad0] bg-[#faf9f6] text-[#78716c]'
                     }`}
                   >
-                    {b.voice_fallback_enabled ? 'on' : 'off'}
+                    {b.voice_fallback_enabled ? 'On' : 'Off'}
                   </button>
                 </td>
                 <td className="num px-4 py-3 text-right font-mono text-[11px] text-[#6b675f]">
@@ -166,19 +160,14 @@ export function BrandsView({ brands, voiceCalls, onUpdateBrand }: Props) {
         </table>
       </section>
 
-      {/* Outbound Voice Call Log */}
       <section className="border border-[#dedad0] bg-white">
         <div className="flex items-center justify-between border-b border-[#ece9e1] px-4 py-3">
-          <h2 className="text-[13px] font-semibold text-[#1c1917]">
-            Outbound voice fallback log
-          </h2>
-          <span className="font-mono text-[11px] text-[#78716c]">
-            {voiceCalls.length} calls
-          </span>
+          <h2 className="text-[13px] font-semibold text-[#1c1917]">Call history</h2>
+          <span className="num font-mono text-[11px] text-[#78716c]">{voiceCalls.length}</span>
         </div>
         {voiceCalls.length === 0 ? (
           <div className="px-4 py-8 text-center text-[12px] text-[#78716c]">
-            No voice calls triggered yet. Trigger one from Desk or wait for silent-reminder escalation.
+            No calls placed yet.
           </div>
         ) : (
           <div className="divide-y divide-[#f0ede6]">
@@ -186,13 +175,11 @@ export function BrandsView({ brands, voiceCalls, onUpdateBrand }: Props) {
               <div key={vc.id} className="grid grid-cols-12 items-start gap-3 px-4 py-3 text-[12px]">
                 <div className="col-span-3">
                   <div className="font-mono font-medium text-[#1c1917]">{vc.awb}</div>
-                  <div className="font-mono text-[10px] text-[#78716c]">
-                    {vc.phone_masked} · {vc.provider}
-                  </div>
+                  <div className="font-mono text-[10px] text-[#78716c]">{vc.phone_masked}</div>
                 </div>
                 <div className="col-span-2">
-                  <span className="rounded-[3px] border border-[#dedad0] bg-[#faf9f6] px-1.5 py-0.5 font-mono text-[10px] text-[#44403c]">
-                    {vc.status}
+                  <span className="rounded-[3px] border border-[#dedad0] bg-[#faf9f6] px-1.5 py-0.5 text-[11px] capitalize text-[#44403c]">
+                    {vc.status.toLowerCase()}
                   </span>
                 </div>
                 <div className="col-span-5 text-[11.5px] text-[#57534e]">{vc.script_text}</div>

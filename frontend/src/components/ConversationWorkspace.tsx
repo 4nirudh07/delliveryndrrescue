@@ -35,18 +35,14 @@ export function ConversationWorkspace({
 
   return (
     <div className="grid h-full grid-cols-1 divide-y divide-[#dedad0] bg-white lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-      {/* Pane 1: Desk Queue */}
       <aside className="flex min-h-0 flex-col lg:col-span-3">
         <div className="flex h-11 shrink-0 items-center justify-between border-b border-[#e5e2da] bg-[#faf9f6] px-4">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.05em] text-[#57534e]">
-            Queue ({conversations.length})
-          </span>
+          <span className="text-[12px] font-semibold text-[#44403c]">Inbox</span>
+          <span className="num font-mono text-[11px] text-[#78716c]">{conversations.length}</span>
         </div>
         <div className="flex-1 divide-y divide-[#f0ede6] overflow-y-auto">
           {conversations.length === 0 ? (
-            <div className="p-6 text-[12px] text-[#78716c]">
-              No active conversations yet.
-            </div>
+            <div className="p-6 text-[12px] text-[#78716c]">No conversations yet.</div>
           ) : (
             conversations.map((c) => {
               const active = selected?.id === c.id
@@ -58,9 +54,7 @@ export function ConversationWorkspace({
                     active ? 'bg-[#f7f5f0]' : 'hover:bg-[#faf9f6]'
                   }`}
                 >
-                  {active && (
-                    <span className="absolute inset-y-0 left-0 w-[2px] bg-[#c2410c]" />
-                  )}
+                  {active && <span className="absolute inset-y-0 left-0 w-[2px] bg-[#c2410c]" />}
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-mono text-[12px] font-medium text-[#1c1917]">
                       {c.awb}
@@ -73,9 +67,7 @@ export function ConversationWorkspace({
                   <div className="mt-1.5 flex items-center justify-between gap-2">
                     <StatusBadge value={c.outcome || c.state} />
                     {c.human_takeover && (
-                      <span className="font-mono text-[10px] font-semibold text-[#c2410c]">
-                        MANUAL
-                      </span>
+                      <span className="text-[10px] font-medium text-[#c2410c]">Manual</span>
                     )}
                   </div>
                 </button>
@@ -85,11 +77,10 @@ export function ConversationWorkspace({
         </div>
       </aside>
 
-      {/* Pane 2: Thread & Takeover */}
       <section className="flex min-h-0 flex-col bg-[#faf9f6] lg:col-span-5">
         {!selected ? (
           <div className="flex flex-1 items-center justify-center p-6 text-[13px] text-[#78716c]">
-            Select a ticket from the queue to inspect the thread.
+            Pick a thread from the inbox.
           </div>
         ) : (
           <>
@@ -102,9 +93,7 @@ export function ConversationWorkspace({
                   <StatusBadge value={selected.language} kind="language" />
                   <StatusBadge value={selected.state} />
                 </div>
-                <div className="text-[11px] text-[#78716c]">
-                  {formatLabel(selected.reason_code)} · {formatLabel(selected.strategy)}
-                </div>
+                <div className="text-[11px] text-[#78716c]">{formatLabel(selected.reason_code)}</div>
               </div>
               <div className="flex items-center gap-1.5">
                 {!selected.human_takeover ? (
@@ -123,31 +112,31 @@ export function ConversationWorkspace({
                     className="inline-flex items-center gap-1 rounded-[4px] border border-[#bbf7d0] bg-[#effaf3] px-2.5 py-1 text-[11px] font-semibold text-[#166534] hover:bg-[#dcfce7] disabled:opacity-40"
                   >
                     <Play className="h-3 w-3" />
-                    Resume AI
+                    Hand back
                   </button>
                 )}
                 <button
                   onClick={() => onTriggerVoice(selected.id)}
                   disabled={selected.opted_out}
-                  title="Trigger outbound voice call fallback (simulated unless Twilio is configured)"
+                  title="Place follow-up call"
                   className="inline-flex items-center gap-1 rounded-[4px] border border-[#d6d2c8] bg-white px-2.5 py-1 text-[11px] font-medium text-[#292524] hover:bg-[#f4f3ef] disabled:opacity-40"
                 >
                   <PhoneOutgoing className="h-3 w-3" />
-                  Voice
+                  Call
                 </button>
                 <button
                   onClick={() => onResolve(selected.id, selected.outcome || 'HUMAN_ESCALATION')}
                   className="inline-flex items-center gap-1 rounded-[4px] border border-[#d6d2c8] bg-white px-2.5 py-1 text-[11px] font-medium text-[#292524] hover:bg-[#f4f3ef]"
                 >
                   <Check className="h-3 w-3" />
-                  Close
+                  Resolve
                 </button>
               </div>
             </div>
 
             {selected.human_takeover && (
               <div className="shrink-0 border-b border-[#f5d0b5] bg-[#fff4ed] px-4 py-1.5 text-[11px] font-medium text-[#9a3412]">
-                Auto-replies paused — owned by {selected.assigned_operator || 'Ops desk'}.
+                Paused — handled by {selected.assigned_operator || 'desk'}.
               </div>
             )}
 
@@ -156,17 +145,11 @@ export function ConversationWorkspace({
                 const isCustomer = m.sender === 'customer'
                 const isHuman = m.sender === 'human_operator'
                 return (
-                  <div
-                    key={m.id}
-                    className={`flex flex-col ${isCustomer ? 'items-start' : 'items-end'}`}
-                  >
-                    <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] text-[#78716c]">
-                      <span>
-                        {isCustomer ? 'CUSTOMER' : isHuman ? 'DESK AGENT' : 'AUTO AGENT'}
-                      </span>
-                      {m.intent && <span>· {m.intent}</span>}
-                      <span>
-                        ·{' '}
+                  <div key={m.id} className={`flex flex-col ${isCustomer ? 'items-start' : 'items-end'}`}>
+                    <div className="mb-1 flex items-center gap-1.5 text-[10.5px] text-[#78716c]">
+                      <span>{isCustomer ? 'Customer' : isHuman ? 'Agent' : 'Bot'}</span>
+                      <span>·</span>
+                      <span className="num font-mono">
                         {new Date(m.created_at).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -198,11 +181,7 @@ export function ConversationWorkspace({
                 value={replyText}
                 onChange={(e) => setReplyText(e.target.value)}
                 disabled={selected.opted_out}
-                placeholder={
-                  selected.opted_out
-                    ? 'STOP received — outbound disabled'
-                    : 'Reply as desk operator (pauses automation)…'
-                }
+                placeholder={selected.opted_out ? 'Customer unsubscribed' : 'Write a reply…'}
                 className="flex-1 rounded-[4px] border border-[#d6d2c8] bg-[#faf9f6] px-3 py-1.5 text-[12px] text-[#1c1917] placeholder-[#a8a29e] disabled:opacity-50"
               />
               <button
@@ -218,16 +197,15 @@ export function ConversationWorkspace({
         )}
       </section>
 
-      {/* Pane 3: Inspector (Shipment, Write-back ledger, Timeline) */}
       <aside className="min-h-0 overflow-y-auto bg-white lg:col-span-4">
         {!selected ? (
-          <div className="p-6 text-[12px] text-[#a8a29e]">No shipment selected.</div>
+          <div className="p-6 text-[12px] text-[#a8a29e]">No order selected.</div>
         ) : (
           <div className="divide-y divide-[#ece9e1]">
             {selected.shipment && (
               <div className="p-4">
-                <h3 className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#78716c]">
-                  Shipment
+                <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#78716c]">
+                  Order
                 </h3>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[12px]">
                   <div>
@@ -236,33 +214,25 @@ export function ConversationWorkspace({
                   </div>
                   <div>
                     <dt className="text-[11px] text-[#78716c]">Phone</dt>
-                    <dd className="font-mono text-[#44403c]">
-                      {selected.shipment.customer_phone_masked}
-                    </dd>
+                    <dd className="font-mono text-[#44403c]">{selected.shipment.customer_phone_masked}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] text-[#78716c]">Brand / COD</dt>
-                    <dd className="num font-medium text-[#1c1917]">
-                      {selected.shipment.brand} · ₹{selected.shipment.cod_amount}
-                    </dd>
+                    <dt className="text-[11px] text-[#78716c]">Brand</dt>
+                    <dd className="font-medium text-[#1c1917]">{selected.shipment.brand}</dd>
                   </div>
                   <div>
-                    <dt className="text-[11px] text-[#78716c]">Payment</dt>
-                    <dd className="font-mono text-[11px] text-[#44403c]">
-                      {selected.shipment.payment_mode}
+                    <dt className="text-[11px] text-[#78716c]">Amount</dt>
+                    <dd className="num font-mono text-[#1c1917]">
+                      ₹{selected.shipment.cod_amount} · {selected.shipment.payment_mode}
                     </dd>
                   </div>
                   <div className="col-span-2">
                     <dt className="text-[11px] text-[#78716c]">Address</dt>
                     <dd className="text-[#292524]">
                       {selected.shipment.address_line1 || '—'}
-                      {selected.shipment.address_landmark
-                        ? `, near ${selected.shipment.address_landmark}`
-                        : ''}
+                      {selected.shipment.address_landmark ? `, near ${selected.shipment.address_landmark}` : ''}
                       {selected.shipment.address_city ? `, ${selected.shipment.address_city}` : ''}
-                      {selected.shipment.address_pincode
-                        ? ` — ${selected.shipment.address_pincode}`
-                        : ''}
+                      {selected.shipment.address_pincode ? ` — ${selected.shipment.address_pincode}` : ''}
                     </dd>
                   </div>
                   <div>
@@ -279,8 +249,7 @@ export function ConversationWorkspace({
 
                 {selected.shipment.next_attempt_date && (
                   <div className="mt-3 border-l-2 border-[#166534] bg-[#effaf3] px-3 py-1.5 font-mono text-[11px] text-[#14532d]">
-                    Next attempt: {selected.shipment.next_attempt_date} (
-                    {selected.shipment.next_attempt_slot})
+                    Next attempt: {selected.shipment.next_attempt_date} ({selected.shipment.next_attempt_slot})
                   </div>
                 )}
                 {selected.shipment.payment_link && (
@@ -292,34 +261,27 @@ export function ConversationWorkspace({
             )}
 
             <div className="p-4">
-              <h3 className="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#78716c]">
-                TMS Write-backs ({selected.write_intents.length})
+              <h3 className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#78716c]">
+                Courier Updates ({selected.write_intents.length})
               </h3>
               {selected.write_intents.length === 0 ? (
-                <p className="text-[12px] text-[#a8a29e]">No write calls sent yet.</p>
+                <p className="text-[12px] text-[#a8a29e]">None yet.</p>
               ) : (
                 <div className="space-y-2">
                   {selected.write_intents.map((w) => (
                     <div
                       key={w.id}
-                      className="border border-[#ece9e1] bg-[#faf9f6] px-3 py-2 text-[12px]"
+                      title={`Ref: ${w.idempotency_key}`}
+                      className="flex items-center justify-between border border-[#ece9e1] bg-[#faf9f6] px-3 py-2 text-[12px]"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-[#1c1917]">
-                          {formatLabel(w.action_type)}
-                        </span>
-                        <StatusBadge value={w.status} kind="writeback" />
+                      <div>
+                        <div className="font-medium text-[#1c1917]">{formatLabel(w.action_type)}</div>
+                        <div className="num font-mono text-[10px] text-[#78716c]">
+                          {w.attempts} {w.attempts === 1 ? 'attempt' : 'attempts'}
+                          {w.reconciled ? ' · verified' : ''}
+                        </div>
                       </div>
-                      <div
-                        className="mt-1 truncate font-mono text-[10px] text-[#78716c]"
-                        title={w.idempotency_key}
-                      >
-                        {w.idempotency_key}
-                      </div>
-                      <div className="num mt-0.5 font-mono text-[10px] text-[#a8a29e]">
-                        attempts: {w.attempts}
-                        {w.reconciled ? ' · reconciled' : ''}
-                      </div>
+                      <StatusBadge value={w.status} kind="writeback" />
                     </div>
                   ))}
                 </div>
@@ -327,8 +289,8 @@ export function ConversationWorkspace({
             </div>
 
             <div className="p-4">
-              <h3 className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.06em] text-[#78716c]">
-                Timeline
+              <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.05em] text-[#78716c]">
+                Activity
               </h3>
               <ol className="relative ml-1.5 space-y-3 border-l border-[#e5e2da] pl-4">
                 {selected.timeline.map((t) => (
@@ -349,9 +311,7 @@ export function ConversationWorkspace({
                       {new Date(t.created_at).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',
-                        second: '2-digit',
-                      })}{' '}
-                      · {t.event_type}
+                      })}
                     </div>
                   </li>
                 ))}
