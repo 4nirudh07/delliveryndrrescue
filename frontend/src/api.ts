@@ -8,8 +8,11 @@ import type {
   VoiceCallItem,
 } from './types'
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
+  const fullUrl = `${API_BASE}${url}`
+  const res = await fetch(fullUrl, {
     headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
     ...init,
   })
